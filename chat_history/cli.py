@@ -106,7 +106,7 @@ def _load_service(*, build_embeddings: bool = False) -> ChatHistoryService:
 
 def _current_version() -> str:
     try:
-        return package_version("chat-history")
+        return package_version("ai-chat-history")
     except PackageNotFoundError:
         return PACKAGE_VERSION
 
@@ -172,7 +172,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     install_parser = subcommands.add_parser(
         "install",
-        help="Reinstall chat-history via uvx",
+        help="Sync the local checkout's locked environment",
     )
     install_parser.set_defaults(func=_run_install_command)
 
@@ -328,12 +328,16 @@ def _run_inspect_command(args: argparse.Namespace) -> int:
 
 def _run_install_command(args: argparse.Namespace) -> int:
     del args
-    command = ["uvx", "--reinstall", "chat-history", "--version"]
+    project = Path(__file__).resolve().parents[1]
+    if not (project / "pyproject.toml").is_file() or not (project / "uv.lock").is_file():
+        _error("Run uv sync --locked from the AI Chat History checkout.")
+        return 1
+    command = ["uv", "sync", "--locked", "--project", str(project)]
     _info(f"Running {' '.join(command)}")
     try:
         result = subprocess.run(command, check=False)
     except FileNotFoundError:
-        _error("uvx is not installed or not in PATH.")
+        _error("uv is not installed or not in PATH.")
         return 1
     return int(result.returncode)
 

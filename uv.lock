@@ -116,7 +116,7 @@ wheels = [
 ]
 
 [[package]]
-name = "chat-history"
+name = "ai-chat-history"
 version = "0.3.3"
 source = { editable = "." }
 dependencies = [

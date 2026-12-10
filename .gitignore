@@ -1,11 +1,16 @@
 *.pyc
 conversations*.json
+*.zip
 .vscode
 embeddings.db
 settings.db
 tmp_*
 .ipynb_checkpoints
 .env
+/.env.*
+!/.env.example
 .venv
 __pycache__
-data/secrets.toml
+/data/*
+!/data/_put_json_here_
+!/data/secrets.template.toml

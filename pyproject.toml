@@ -1,5 +1,5 @@
 [project]
-name = "chat-history"
+name = "ai-chat-history"
 version = "0.3.3"
 description = "Local UI and tooling for browsing ChatGPT and Claude history exports"
 readme = "README.md"

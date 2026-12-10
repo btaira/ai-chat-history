@@ -4,6 +4,7 @@ import io
 import subprocess
 import tempfile
 import unittest
+import chat_history.cli
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -59,15 +60,17 @@ class CliCandidateTests(unittest.TestCase):
         self.assertTrue(callable(args.func))
 
     @patch("chat_history.cli.subprocess.run")
-    def test_install_command_invokes_uvx_reinstall(self, run_mock) -> None:
+    def test_install_command_syncs_local_checkout(self, run_mock) -> None:
+        project = Path(chat_history.cli.__file__).resolve().parents[1]
+        command = ["uv", "sync", "--locked", "--project", str(project)]
         run_mock.return_value = subprocess.CompletedProcess(
-            args=["uvx", "--reinstall", "chat-history", "--version"],
+            args=command,
             returncode=0,
         )
         exit_code = _run_install_command(build_parser().parse_args(["install"]))
         self.assertEqual(exit_code, 0)
         run_mock.assert_called_once_with(
-            ["uvx", "--reinstall", "chat-history", "--version"],
+            command,
             check=False,
         )
 

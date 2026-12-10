@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Import chats · Chat History</title>
+    <style>
+        body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; background: #f3f4f6; color: #1f2937; }
+        header { background: #1f2937; padding: 1rem; }
+        header a { color: white; }
+        main { max-width: 48rem; margin: auto; padding: 1rem; }
+        section { background: white; border: 1px solid #d1d5db; border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
+        h2 { margin-top: 0; }
+        a { color: #1d4ed8; }
+        code { overflow-wrap: anywhere; }
+        pre { padding: .75rem; background: #f3f4f6; white-space: pre-wrap; }
+        .folder { display: block; margin: .5rem 0; }
+        button { padding: .35rem .65rem; border: 1px solid #9ca3af; border-radius: .3rem; background: white; cursor: pointer; font: inherit; }
+        .primary-action { display: inline-block; padding: .55rem .85rem; border-radius: .3rem; background: #1d4ed8; color: white; font-weight: 600; }
+    </style>
+    <script src="/static/js/import-guide.js?v=2" defer></script>
+</head>
+<body>
+    <header><a href="/">Back to conversations</a></header>
+    <main>
+        <h1>Import chats</h1>
+        <p>Request your export from the provider, then save the conversation file in the matching folder. If your browser blocks a folder link, copy the path and paste it into File Explorer’s address bar.</p>
+        <section>
+            <h2>ChatGPT</h2>
+            <ol>
+                <li>In ChatGPT, open your profile menu and go to Settings → Data Controls.</li>
+                <li>Under Export Data, choose Export and confirm the request.</li>
+                <li>Download the ZIP from the export notification and extract it.</li>
+                <li>Copy <code>conversations.json</code> to the ChatGPT folder. Keep any exported attachments beside it.</li>
+            </ol>
+            <a href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data">OpenAI export help</a>
+            <a class="folder" href="$chatgpt_url"><code>$chatgpt_path</code></a>
+            <button type="button" data-copy-message="Folder path copied">Copy ChatGPT folder path</button>
+        </section>
+        <section>
+            <h2>Claude</h2>
+            <ol>
+                <li>In Claude on the web or desktop, go to Settings → Privacy.</li>
+                <li>Choose Export data, then download the ZIP from the email while signed in.</li>
+                <li>Extract the archive and copy <code>conversations.json</code> to the Claude folder.</li>
+            </ol>
+            <a href="https://support.claude.com/en/articles/9450526-export-your-claude-data">Claude export help</a>
+            <a class="folder" href="$claude_url"><code>$claude_path</code></a>
+            <button type="button" data-copy-message="Folder path copied">Copy Claude folder path</button>
+        </section>
+        <section>
+            <h2>Gemini in Google AI Studio</h2>
+            <ol>
+                <li>In Google Drive, locate the Google AI Studio folder containing your saved chats.</li>
+                <li>Download the folder as a ZIP. Save it in the parent <code>data</code> folder.</li>
+                <li>From the directory containing <code>compose.yaml</code>, run <code>docker compose run --rm chat-history chat-history init</code>.</li>
+                <li>Skip the other providers and select the archive for Gemini. The wizard writes <code>conversations.json</code> to the Gemini folder. If you already have a Gemini import, back it up first because the wizard replaces that folder.</li>
+                <li>Once the wizard saves the configuration and starts its server, press Ctrl+C.</li>
+            </ol>
+            <a class="folder" href="$gemini_url"><code>$gemini_path</code></a>
+            <button type="button" data-copy-message="Folder path copied">Copy Gemini folder path</button>
+        </section>
+        <section>
+            <h2>Load your saved chats</h2>
+            <p>After saving your export files, open Docker Desktop and wait for the engine to start.</p>
+            $restart_launcher
+            <details>
+            <summary>Restart manually in PowerShell</summary>
+            <ol>
+                <li>Open the Windows Start menu, type <strong>PowerShell</strong>, and open <strong>Windows PowerShell</strong>.</li>
+                <li>Click <strong>Copy PowerShell command</strong> below, paste it into PowerShell, and press <kbd>Enter</kbd>. The command uses the full project path, so you can run it from any folder.</li>
+                <li>Wait for the green <strong>✓ Chat History is ready</strong> message, then <a href="/">return to Conversations</a>. If PowerShell reports an error, check Docker Desktop and try again.</li>
+            </ol>
+            <pre><code>&amp; {
+    $$project = '$compose_project_dir'
+    docker compose --project-directory $$project restart chat-history
+    if ($$LASTEXITCODE -ne 0) { return }
+    docker compose --project-directory $$project up --no-build --no-recreate --wait --wait-timeout 120 chat-history
+    if ($$LASTEXITCODE -eq 0) { Write-Host "$$([char]0x2713) Chat History is ready" -ForegroundColor Green }
+}</code></pre>
+            <button type="button" data-copy-message="PowerShell command copied">Copy PowerShell command</button>
+            </details>
+        </section>
+    </main>
+</body>
+</html>

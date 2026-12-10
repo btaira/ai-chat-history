@@ -1,6 +1,8 @@
-# Chat History
+# AI Chat History
 
 Browse and export your ChatGPT and Claude conversations locally.
+
+Based on the [original Chat History repository](https://github.com/mirableio/chat-history). See [LICENSE](LICENSE) for the original MIT notice.
 
 ![Screenshot](screenshot.png)
 
@@ -12,24 +14,27 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/install
    [Claude](https://claude.ai/settings/data-privacy-controls) (Settings → Export data).
    Both services send a ZIP file by email.
 
-2. **Create a folder** for your chat history, save the ZIP there,
-   and open a terminal in that folder. The wizard will store all data inside it.
-
-3. **Run the setup wizard:**
+2. **Clone this repository**, then open a terminal in its root folder.
 
    ```bash
-   uvx chat-history
+   git clone https://github.com/btaira/ai-chat-history.git
+   cd ai-chat-history
+   ```
+
+3. **Save the ZIP** in the checkout folder or Downloads. Run the setup wizard from the checkout:
+
+   ```bash
+   uv run --locked chat-history
    ```
 
    The wizard finds your export files, configures everything, and opens the browser.
 
-Next time, run `uvx chat-history` in the same folder to start browsing.
-To update to the latest version, run `uvx chat-history install`.
+Next time, run `uv run --locked chat-history` from the same checkout to start browsing. Pull updates from this repository and run `uv sync --locked` to update its local environment.
 
 To export all conversations as markdown (useful for feeding to other AI tools):
 
 ```bash
-uvx chat-history export
+uv run --locked chat-history export
 ```
 
 ## Features
@@ -42,7 +47,7 @@ uvx chat-history export
 
 ## CLI Reference
 
-All commands work as `uvx chat-history <command>` or, if installed locally, `chat-history <command>`.
+Run commands from this checkout as `uv run --locked chat-history <command>`. An editable tool install also exposes the `chat-history` command directly.
 
 | Command | Description |
 |---------|-------------|
@@ -51,18 +56,18 @@ All commands work as `uvx chat-history <command>` or, if installed locally, `cha
 | `serve` | Start the web server |
 | `export` | Export conversations to markdown |
 | `inspect` | Print conversation and message counts |
-| `install` | Reinstall `chat-history` via `uvx --reinstall chat-history` |
+| `install` | Sync the local checkout’s locked environment |
 
 ### serve
 
 ```bash
-uvx chat-history serve [--host 127.0.0.1] [--port 8080] [--no-browser]
+uv run --locked chat-history serve [--host 127.0.0.1] [--port 8080] [--no-browser]
 ```
 
 ### export
 
 ```bash
-uvx chat-history export [--provider chatgpt|claude|all] [--out DIR] [--clean]
+uv run --locked chat-history export [--provider chatgpt|claude|gemini|all] [--out DIR] [--clean]
                         [--exclude-system] [--exclude-tool]
                         [--exclude-thinking] [--exclude-attachments]
 ```
@@ -73,7 +78,7 @@ uvx chat-history export [--provider chatgpt|claude|all] [--out DIR] [--clean]
 ### init
 
 ```bash
-uvx chat-history init [--path DIR]
+uv run --locked chat-history init [--path DIR]
 ```
 
 Scans the current folder and `~/Downloads` for export ZIPs, validates them,
@@ -108,7 +113,7 @@ Install as a global command from the local repo (editable, changes reflected imm
 ```bash
 make tool-install         # uv tool install -e .
 chat-history              # works from any directory
-make tool-uninstall       # uv tool uninstall chat-history
+make tool-uninstall       # uv tool uninstall ai-chat-history
 ```
 
 ## Notes

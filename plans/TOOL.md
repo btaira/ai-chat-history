@@ -1,5 +1,7 @@
 # Plan: Make chat-history runnable via `uvx`
 
+Historical upstream design notes. For this checkout, use the installation and update commands in the [README](../README.md).
+
 ## Context
 
 The project currently runs only from the repo root via `make run` / `uv run uvicorn app:app`.

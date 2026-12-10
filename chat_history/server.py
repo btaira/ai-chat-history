@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from html import escape
 from importlib.metadata import PackageNotFoundError, version as package_version
-from pathlib import Path
+from os import getenv
+from pathlib import Path, PureWindowsPath
+from re import fullmatch
+from string import Template
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -15,11 +19,12 @@ from chat_history.services import ChatHistoryService
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 _INDEX_FILE = _STATIC_DIR / "index.html"
+_IMPORT_GUIDE_FILE = _STATIC_DIR / "import-guide.html"
 
 
 def _resolve_asset_version() -> str:
     try:
-        return package_version("chat-history")
+        return package_version("ai-chat-history")
     except PackageNotFoundError:
         return __version__
 
@@ -31,6 +36,32 @@ def _render_index_html(asset_version: str) -> str:
 
 def _get_service(request: Request) -> ChatHistoryService:
     return request.app.state.chat_history_service
+
+
+def _render_import_guide(data_dir: Path, *, allow_launcher: bool) -> str:
+    host_data_dir = getenv("CHAT_HISTORY_HOST_DATA_DIR")
+    windows_dir = PureWindowsPath(host_data_dir) if host_data_dir else None
+    root = windows_dir if windows_dir and windows_dir.is_absolute() else (
+        Path(host_data_dir or data_dir).resolve()
+    )
+    locations = {}
+    for provider in ("chatgpt", "claude", "gemini"):
+        folder = root / provider
+        locations[f"{provider}_path"] = escape(str(folder))
+        locations[f"{provider}_url"] = escape(folder.as_uri() + "/")
+    project_dir = str(root.parent).replace("'", "''")
+    locations["compose_project_dir"] = escape(project_dir)
+    token = getenv("CHAT_HISTORY_LAUNCH_TOKEN", "")
+    if allow_launcher and fullmatch(r"[a-f0-9]{64}", token):
+        locations["restart_launcher"] = (
+            f'<p><a class="primary-action" href="chat-history-local://restart/{token}">'
+            "Restart Chat History</a></p>"
+            "<p>Allow the browser to open PowerShell if prompted. Wait for the green "
+            '<strong>✓ Chat History is ready</strong> message, then <a href="/">return to Conversations</a>.</p>'
+        )
+    else:
+        locations["restart_launcher"] = ""
+    return Template(_IMPORT_GUIDE_FILE.read_text(encoding="utf-8")).substitute(locations)
 
 
 def create_app() -> FastAPI:
@@ -111,6 +142,14 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     def get_index():
         return HTMLResponse(content=index_html)
+
+    @app.get("/import-guide", include_in_schema=False)
+    def get_import_guide(request: Request):
+        allow_launcher = request.url.hostname in {"localhost", "127.0.0.1", "::1"}
+        return HTMLResponse(
+            content=_render_import_guide(settings.data_dir, allow_launcher=allow_launcher),
+            headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+        )
 
     @app.get("/favicon.ico", include_in_schema=False)
     def get_favicon():

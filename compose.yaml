@@ -1,0 +1,15 @@
+services:
+  chat-history:
+    build:
+      context: .
+    container_name: chat-history
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - path: ./data/.launcher/.env
+        required: false
+    environment:
+      CHAT_HISTORY_HOST_DATA_DIR: ${CHAT_HISTORY_HOST_DATA_DIR:-}
+    volumes:
+      - ./data:/app/data

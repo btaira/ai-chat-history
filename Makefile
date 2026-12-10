@@ -18,4 +18,4 @@ tool-install:
 	uv tool install -e .
 
 tool-uninstall:
-	uv tool uninstall chat-history
+	uv tool uninstall ai-chat-history
