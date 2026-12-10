@@ -1,22 +1,18 @@
 # AI Chat History
 
-Browse and export your ChatGPT and Claude conversations locally.
+Browse, search, and export conversations from ChatGPT, Claude, and Gemini in Google AI Studio with a local browser app.
 
 Based on the [original Chat History repository](https://github.com/mirableio/chat-history). See [LICENSE](LICENSE) for the original MIT notice.
 
-![Screenshot](screenshot.png)
-
 ## Interactive demo
 
-[`chat-history-demo`](https://btaira.github.io/ai-chat-history/chat-history-demo/) walks through the app using screenshots and fictional data. To preview it locally, open that file in a browser. For GitHub Pages, use the `main` branch and the `/docs` publishing folder. The demo is served at `/ai-chat-history/chat-history-demo/` once Pages is enabled.
+[Open the live demo](https://btaira.github.io/ai-chat-history/chat-history-demo/) for an interactive walkthrough with screenshots and fictional data. You can also open the [standalone HTML](docs/chat-history-demo/index.html) locally. GitHub Pages publishes the demo from `main` → `/docs`.
 
-## Getting Started
+## Run locally with uv
 
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-1. **Export your chats** from [ChatGPT](https://chatgpt.com/#settings/DataControls) or
-   [Claude](https://claude.ai/settings/data-privacy-controls) (Settings → Export data).
-   Both services send a ZIP file by email.
+1. Download an export from [ChatGPT](https://chatgpt.com/#settings/DataControls) or [Claude](https://claude.ai/settings/data-privacy-controls). For Gemini, download your saved Google AI Studio chats folder from Google Drive as a ZIP.
 
 2. **Clone this repository**, then open a terminal in its root folder.
 
@@ -28,12 +24,12 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/install
 3. **Save the ZIP** in the checkout folder or Downloads. Run the setup wizard from the checkout:
 
    ```bash
-   uv run --locked chat-history
+   uv run --locked chat-history init
    ```
 
-   The wizard finds your export files, configures everything, and opens the browser.
+   Choose the exports you want to import. The wizard can look in the checkout and Downloads, or you can enter a path directly. It saves configuration in `data/.env` and starts the app at `http://127.0.0.1:8080`.
 
-Next time, run `uv run --locked chat-history` from the same checkout to start browsing. Pull updates from this repository and run `uv sync --locked` to update its local environment.
+To reopen the archive, run `uv run --locked chat-history` from the checkout. Run `init` again to add another provider or change an export path. Back up `data/gemini/` before re-importing a Google AI Studio ZIP because the wizard replaces that folder.
 
 To export all conversations as markdown (useful for feeding to other AI tools):
 
@@ -41,9 +37,31 @@ To export all conversations as markdown (useful for feeding to other AI tools):
 uv run --locked chat-history export
 ```
 
+## Run with Docker Compose
+
+Run these commands from the checkout. Compose mounts `./data` into the container and binds the app to `127.0.0.1:8080`.
+
+1. Put your export ZIPs in `data/` and run the setup wizard:
+
+   ```bash
+   docker compose run --rm --build chat-history chat-history init
+   ```
+
+   When prompted for an export path, enter its container path, such as `/app/data/claude-export.zip`. After the wizard saves the configuration and starts its temporary server, press Ctrl+C.
+
+2. Start the app, then open `http://127.0.0.1:8080`:
+
+   ```bash
+   docker compose up -d
+   ```
+
+The app's **Import chats** page has provider-specific instructions. If you replace a configured export file, run `docker compose restart chat-history` to reload it. Use the same runtime for setup and launch because the wizard records absolute paths.
+
+On Windows, set `$env:CHAT_HISTORY_HOST_DATA_DIR = (Resolve-Path .\data).Path` in PowerShell before running Compose to show Windows folder paths in the import guide. To add the optional **Restart Chat History** link for your Windows user, run `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\install-launcher.ps1`, then run `docker compose up -d --force-recreate` in the same PowerShell session.
+
 ## Features
 
-- Unified conversation browser for ChatGPT and Claude exports
+- Unified conversation browser for ChatGPT, Claude, and Google AI Studio exports
 - Provider-aware favorites and external links
 - Full-text search with optional semantic search (OpenAI embeddings + FAISS)
 - Activity and token statistics
@@ -77,7 +95,7 @@ uv run --locked chat-history export [--provider chatgpt|claude|gemini|all] [--ou
 ```
 
 - `--clean` removes old export files before writing (scoped to `--provider` if set)
-- Default output: `./data/export/{chatgpt|claude}/`
+- Default output is `./data/export/<provider>/`, with a folder for each exported provider.
 
 ### init
 
@@ -85,19 +103,18 @@ uv run --locked chat-history export [--provider chatgpt|claude|gemini|all] [--ou
 uv run --locked chat-history init [--path DIR]
 ```
 
-Scans the current folder and `~/Downloads` for export ZIPs, validates them,
-extracts to `./data/`, writes `./data/.env`, and offers to start the server.
-Supports adding a second provider to an existing setup.
+Looks for provider exports in the current folder and Downloads, accepts a manual path, and validates selected exports. The wizard saves configuration in `data/.env` and starts the local server.
 
 ## Configuration
 
-All config lives in `./data/.env` (created by the wizard or manually):
+The app reads `data/.env` from its working directory. Values already set in the environment take precedence.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `CHAT_HISTORY_DATA_DIR` | `data` | Root directory for derived data |
 | `CHAT_HISTORY_CHATGPT_PATH` | — | Path to ChatGPT export folder or `conversations.json` |
 | `CHAT_HISTORY_CLAUDE_PATH` | — | Path to Claude export folder or `conversations.json` |
+| `CHAT_HISTORY_GEMINI_PATH` | — | Path to the normalized Gemini JSON or its containing folder |
 | `CHAT_HISTORY_OPENAI_ENABLED` | `false` | Enable semantic search |
 | `OPENAI_API_KEY` | — | Required if semantic search is enabled |
 | `OPENAI_ORGANIZATION` | — | Optional OpenAI org |
@@ -107,9 +124,9 @@ All config lives in `./data/.env` (created by the wizard or manually):
 ## Developer Setup
 
 ```bash
-make install    # uv sync
-make dev        # uvicorn with hot-reload on :8080
-make test       # run tests
+uv sync --locked
+uv run --locked uvicorn chat_history.app:app --reload --port 8080
+uv run --locked python -m unittest discover -s tests -v
 ```
 
 Install as a global command from the local repo (editable, changes reflected immediately):
@@ -124,3 +141,5 @@ make tool-uninstall       # uv tool uninstall ai-chat-history
 
 - Export is non-destructive by default. Existing files remain unless `--clean` is used.
 - Token stats for Claude are approximate (fallback tokenizer), not exact Claude-native counts.
+- Conversation data stays local for ordinary browsing and text search. Optional semantic search sends text to OpenAI for embeddings. The local web UI loads some frontend assets from external CDNs.
+- Back up `data/` and any provider export files you keep outside it. The hosted demo uses sample data and cannot read your local archive.
