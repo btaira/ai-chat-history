@@ -6,6 +6,10 @@ Based on the [original Chat History repository](https://github.com/mirableio/cha
 
 ![Screenshot](screenshot.png)
 
+## Interactive demo
+
+[`chat-history-demo`](docs/chat-history-demo/index.html) walks through the app using screenshots and fictional data. To preview it locally, open that file in a browser. For GitHub Pages, use the `main` branch and the `/docs` publishing folder. The demo is served at `/ai-chat-history/chat-history-demo/` once Pages is enabled.
+
 ## Getting Started
 
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/).
